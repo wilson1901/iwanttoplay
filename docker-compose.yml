@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: juguemos
+      POSTGRES_PASSWORD: juguemos   # solo para desarrollo local
+      POSTGRES_DB: juguemos
+    ports:
+      - "127.0.0.1:5432:5432"       # expuesto solo a tu máquina, no a la red
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U juguemos"]
+      interval: 5s
+      retries: 10
+volumes:
+  dbdata:

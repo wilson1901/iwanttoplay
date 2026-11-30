@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Juguemos",
+    "slug": "juguemos",
+    "scheme": "juguemos",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Usamos tu ubicación solo en tu teléfono para centrar el mapa en los grupos cercanos." }
+      ]
+    ],
+    "ios": { "bundleIdentifier": "pe.juguemos.app", "supportsTablet": false },
+    "android": { "package": "pe.juguemos.app" },
+    "experiments": { "typedRoutes": true }
+  }
+}

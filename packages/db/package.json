@@ -1,0 +1,13 @@
+{
+  "name": "@juguemos/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node src/migrate.mjs",
+    "seed": "node src/migrate.mjs --seed"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

@@ -1,0 +1,3 @@
+project_id        = "juguemos-staging"          # proyecto en tu cuenta personal de GCP
+github_repository = "TU-USUARIO/juguemos"  # repositorio personal
+web_origins       = ["https://staging.juguemos.pe"]

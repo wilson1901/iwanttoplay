@@ -1,0 +1,50 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: juguemos
+          POSTGRES_PASSWORD: juguemos
+          POSTGRES_DB: juguemos
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U juguemos" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://juguemos:juguemos@localhost:5432/juguemos
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Reglas de negocio (packages/shared)
+        run: pnpm --filter @juguemos/shared build && pnpm --filter @juguemos/shared test
+      - name: Migraciones + datos sintéticos
+        run: pnpm db:seed
+      - name: API de punta a punta contra PostGIS
+        run: pnpm --filter @juguemos/api build && pnpm --filter @juguemos/api test
+      - name: Web compila
+        run: pnpm --filter @juguemos/web build
+      - name: Móvil sin errores de tipos
+        run: pnpm --filter @juguemos/mobile typecheck
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive infra/terraform
+      - name: Validar cada entorno
+        run: |
+          for e in dev staging prod; do
+            terraform -chdir=infra/terraform/envs/$e init -backend=false -input=false
+            terraform -chdir=infra/terraform/envs/$e validate
+          done
