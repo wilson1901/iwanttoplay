@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   deploy:
+    if: vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.env || 'staging' }}
     env:
