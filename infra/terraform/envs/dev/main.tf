@@ -21,7 +21,7 @@ module "env" {
   project_id        = var.project_id
   github_repository = var.github_repository
   web_origins       = var.web_origins
-
+  db_tier           = "db-f1-micro" # la más barata; suficiente para desarrollo
 }
 
 output "api_url" { value = module.env.api_url }

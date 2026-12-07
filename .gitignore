@@ -13,3 +13,7 @@ coverage/
 .terraform/
 *.tfvars.local
 *.tsbuildinfo
+# Terraform: planes guardados (pueden tener secretos) y registros locales
+*.tfplan
+plan.txt
+apply.txt

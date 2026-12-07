@@ -68,6 +68,7 @@ resource "google_sql_database_instance" "db" {
   depends_on          = [google_service_networking_connection.sql]
 
   settings {
+    edition           = "ENTERPRISE" # Enterprise Plus no permite máquinas chicas y es mucho más cara
     tier              = var.db_tier
     availability_type = var.env == "prod" ? "REGIONAL" : "ZONAL"
     disk_autoresize   = true
@@ -140,6 +141,7 @@ resource "google_service_account" "api" {
   project      = var.project_id
   account_id   = "juguemos-api"
   display_name = "Juguemos API (Cloud Run)"
+  depends_on   = [google_project_service.apis]
 }
 
 resource "google_secret_manager_secret_iam_member" "api_db" {
@@ -162,6 +164,10 @@ resource "google_cloud_run_v2_service" "api" {
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_ALL"
   deletion_protection = var.env == "prod"
+
+  # Público sin dar permisos a "allUsers" (lo exige la política de la organización).
+  # La seguridad real está en la API: token de Firebase + App Check en cada petición.
+  invoker_iam_disabled = true
 
   template {
     service_account = google_service_account.api.email
@@ -210,18 +216,12 @@ resource "google_cloud_run_v2_service" "api" {
     }
   }
   lifecycle {
-    ignore_changes = [template[0].containers[0].image, client, client_version]
+    ignore_changes = [template[0].containers[0].image, client, client_version, scaling]
   }
-  depends_on = [google_secret_manager_secret_iam_member.api_db]
-}
-
-# La API es pública (la protege App Check + tokens de Firebase en la aplicación).
-resource "google_cloud_run_v2_service_iam_member" "api_public" {
-  project  = var.project_id
-  location = var.region
-  name     = google_cloud_run_v2_service.api.name
-  role     = "roles/run.invoker"
-  member   = "allUsers"
+  depends_on = [
+    google_secret_manager_secret_iam_member.api_db,
+    google_secret_manager_secret_version.database_url,
+  ]
 }
 
 # ---------- Web (Next.js) en Cloud Run ----------
@@ -229,6 +229,7 @@ resource "google_service_account" "web" {
   project      = var.project_id
   account_id   = "juguemos-web"
   display_name = "Juguemos Web (Cloud Run)"
+  depends_on   = [google_project_service.apis]
 }
 
 resource "google_cloud_run_v2_service" "web" {
@@ -236,6 +237,10 @@ resource "google_cloud_run_v2_service" "web" {
   name                = "juguemos-web"
   location            = var.region
   deletion_protection = var.env == "prod"
+
+  # Público sin "allUsers", igual que la API.
+  invoker_iam_disabled = true
+
   template {
     service_account = google_service_account.web.email
     scaling {
@@ -252,16 +257,8 @@ resource "google_cloud_run_v2_service" "web" {
     }
   }
   lifecycle {
-    ignore_changes = [template[0].containers[0].image, client, client_version]
+    ignore_changes = [template[0].containers[0].image, client, client_version, scaling]
   }
-}
-
-resource "google_cloud_run_v2_service_iam_member" "web_public" {
-  project  = var.project_id
-  location = var.region
-  name     = google_cloud_run_v2_service.web.name
-  role     = "roles/run.invoker"
-  member   = "allUsers"
 }
 
 # ---------- CI/CD sin llaves: GitHub Actions → Workload Identity Federation ----------
@@ -290,6 +287,7 @@ resource "google_service_account" "deployer" {
   project      = var.project_id
   account_id   = "juguemos-deployer"
   display_name = "Despliegues desde CI"
+  depends_on   = [google_project_service.apis]
 }
 
 resource "google_service_account_iam_member" "deployer_wif" {
