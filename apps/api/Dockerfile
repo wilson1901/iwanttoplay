@@ -17,6 +17,7 @@ COPY --from=build /out/dist dist
 # Migraciones: se ejecutan como Cloud Run Job con la misma imagen (args: db/src/migrate.mjs)
 COPY packages/db/src db/src
 COPY packages/db/migrations db/migrations
+COPY packages/db/seeds db/seeds
 ENV NODE_ENV=production PORT=8080
 USER nonroot
 EXPOSE 8080
