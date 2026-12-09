@@ -1,0 +1,12 @@
+# Construye la imagen de la API dentro de Google y la guarda en Artifact Registry.
+# Uso: gcloud builds submit --config infra/cloudbuild/api.yaml --substitutions=_IMAGE=<repo>/api:<tag> .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "apps/api/Dockerfile", "-t", "${_IMAGE}", "."]
+
+images:
+  - "${_IMAGE}"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+serviceAccount: projects/iwant2play-dev/serviceAccounts/juguemos-build@iwant2play-dev.iam.gserviceaccount.com
