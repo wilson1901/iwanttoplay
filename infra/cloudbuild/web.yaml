@@ -1,0 +1,30 @@
+# Construye la imagen de la web (Next.js). Las variables NEXT_PUBLIC_* se incrustan al compilar.
+# Uso: gcloud builds submit --config infra/cloudbuild/web.yaml \
+#        --substitutions=_IMAGE=<repo>/web:<tag>,_API_URL=<url de la API> .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - apps/web/Dockerfile
+      - --build-arg
+      - NEXT_PUBLIC_API_URL=${_API_URL}
+      - --build-arg
+      - NEXT_PUBLIC_GOOGLE_MAPS_KEY=${_MAPS_KEY}
+      - --build-arg
+      - NEXT_PUBLIC_GOOGLE_MAP_ID=${_MAP_ID}
+      - -t
+      - ${_IMAGE}
+      - .
+
+substitutions:
+  _MAPS_KEY: ""
+  _MAP_ID: ""
+
+images:
+  - "${_IMAGE}"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+serviceAccount: projects/iwant2play-dev/serviceAccounts/juguemos-build@iwant2play-dev.iam.gserviceaccount.com
