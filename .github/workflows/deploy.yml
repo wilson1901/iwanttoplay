@@ -1,5 +1,5 @@
 name: Deploy
-# main → staging automáticamente. Producción: manual y con aprobación (environment "prod" protegido en GitHub).
+# main → dev automáticamente. Producción: manual y con aprobación (environment "prod" protegido en GitHub).
 on:
   push:
     branches: [main]
@@ -8,8 +8,8 @@ on:
       env:
         description: Entorno
         type: choice
-        options: [staging, prod]
-        default: staging
+        options: [dev, staging, prod]
+        default: dev
 
 permissions:
   contents: read
@@ -17,11 +17,11 @@ permissions:
 
 jobs:
   deploy:
-    if: vars.GCP_PROJECT_ID != ''
+    if: vars.DEPLOY_ENABLED == 'true' # interruptor: variable del repositorio
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.env || 'staging' }}
+    environment: ${{ github.event.inputs.env || 'dev' }}
     env:
-      ENV: ${{ github.event.inputs.env || 'staging' }}
+      ENV: ${{ github.event.inputs.env || 'dev' }}
       REGION: southamerica-west1
       # Variables del environment de GitHub (no son secretas): GCP_PROJECT_ID, WIF_PROVIDER, DEPLOYER_SA,
       # GOOGLE_MAPS_BROWSER_KEY (llave de navegador restringida por dominio) y GOOGLE_MAP_ID
