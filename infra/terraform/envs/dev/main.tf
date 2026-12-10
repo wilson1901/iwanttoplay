@@ -28,3 +28,7 @@ output "api_url" { value = module.env.api_url }
 output "web_url" { value = module.env.web_url }
 output "workload_identity_provider" { value = module.env.workload_identity_provider }
 output "deployer_service_account" { value = module.env.deployer_service_account }
+output "maps_browser_key" {
+  value     = module.env.maps_browser_key
+  sensitive = true
+}

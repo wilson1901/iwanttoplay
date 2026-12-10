@@ -17,3 +17,8 @@ output "workload_identity_provider" {
 output "db_instance" {
   value = google_sql_database_instance.db.connection_name
 }
+
+output "maps_browser_key" {
+  value     = google_apikeys_key.maps_browser.key_string
+  sensitive = true
+}

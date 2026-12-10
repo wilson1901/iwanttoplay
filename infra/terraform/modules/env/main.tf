@@ -17,6 +17,7 @@ locals {
     "iam.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com",
     "firebase.googleapis.com", "identitytoolkit.googleapis.com", "firebaseappcheck.googleapis.com",
     "cloudscheduler.googleapis.com", "pubsub.googleapis.com", "vision.googleapis.com",
+    "apikeys.googleapis.com", "maps-backend.googleapis.com",
   ]
 }
 
@@ -309,4 +310,27 @@ resource "google_service_account_iam_member" "deployer_act_as" {
   service_account_id = each.value
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"
+}
+
+# ---------- Llave de Google Maps para el navegador ----------
+# Va dentro del JavaScript (es pública), así que se protege con restricciones:
+# solo desde nuestros dominios y solo para Maps JavaScript API.
+resource "google_apikeys_key" "maps_browser" {
+  project      = var.project_id
+  name         = "${local.name}-maps"
+  display_name = "Maps navegador (${var.env})"
+
+  restrictions {
+    api_targets {
+      service = "maps-backend.googleapis.com"
+    }
+    browser_key_restrictions {
+      allowed_referrers = concat(
+        [for origin in var.web_origins : "${origin}/*"],
+        var.env == "dev" ? ["http://localhost:3000/*"] : [],
+      )
+    }
+  }
+
+  depends_on = [google_project_service.apis]
 }
